@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>የጤና መከታተያ</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; padding: 20px; text-align: center; }
+        .card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); max-width: 450px; margin: auto; border-top: 6px solid #27ae60; }
+        input { width: 85%; padding: 15px; margin: 20px 0; border: 2px solid #ddd; border-radius: 12px; font-size: 16px; }
+        button { background: #27ae60; color: white; border: none; padding: 15px; border-radius: 12px; cursor: pointer; width: 90%; font-weight: bold; font-size: 16px; }
+        #result { display: none; margin-top: 30px; }
+        .data-box { background: #f8f9fa; padding: 15px; border-radius: 12px; margin-bottom: 20px; border-left: 5px solid #27ae60; text-align: left; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>ጤናዎን ይከታተሉ</h2>
+        <p>ሚስጥራዊ ኮድዎን ያስገቡ</p>
+        <input type="text" id="userCode" placeholder="ለምሳሌ: 0x09">
+        <button onclick="checkHealth()">ውጤቴን አሳይ</button>
+
+        <div id="result">
+            <div class="data-box">
+                <div id="vlText" style="color: #e67e22; font-weight: bold; font-size: 18px;"></div>
+                <div id="adviceText" style="margin-top: 10px; color: #34495e;"></div>
+            </div>
+            <canvas id="healthChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        const patients = {
+            "0x09": {
+                cd4: [800, 950, 1100],
+                vl: "አልታየም (TND)",
+                msg: "ይህ የጤነኛ ሰው ውጤት ነው፤ የእርስዎም ወደዚህ እንዲቃረብ ጥረት ያድርጉ!"
+            }
+        };
+
+        let myChart = null;
+
+        function checkHealth() {
+            const code = document.getElementById('userCode').value.trim();
+            const data = patients[code];
+
+            if (data) {
+                document.getElementById('result').style.display = 'block';
+                document.getElementById('vlText').innerText = "የቫይረስ መጠን: " + data.vl;
+                document.getElementById('adviceText').innerText = data.msg;
+
+                const ctx = document.getElementById('healthChart').getContext('2d');
+                if (myChart) myChart.destroy();
+                myChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['ባለፈው ዓመት', 'ከ6 ወር በፊት', 'አሁን'],
+                        datasets: [{
+                            label: 'የCD4 መሻሻል',
+                            data: data.cd4,
+                            borderColor: '#27ae60',
+                            backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    }
+                });
+            } else {
+                alert("ኮዱ አልተገኘም! እባክዎ በትክክል ያስገቡ።");
+            }
+        }
+    </script>
+</body>
+</html>
+
