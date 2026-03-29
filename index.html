@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>የጤና ክትትል</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: sans-serif; background-color: #f0f2f5; padding: 20px; text-align: center; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 400px; margin: auto; }
+        input { width: 85%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; }
+        button { background: #00c853; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; width: 90%; font-weight: bold; }
+        #result { display: none; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>ሰላም! ጤናዎን ይከታተሉ</h2>
+        <p>የግል ኮድዎን ያስገቡ</p>
+        <input type="text" id="idInput" placeholder="ለምሳሌ: ETH-001">
+        <button onclick="showHealth()">ውጤቴን አሳይ</button>
+        <div id="result">
+            <p id="msg" style="font-weight:bold; color:#2e7d32; margin-bottom: 15px;"></p>
+            <canvas id="myChart"></canvas>
+        </div>
+    </div>
+    <script>
+        const dataStore = {
+            "ETH-001": { cd4: [210, 380, 520], msg: "በጣም ጥሩ መሻሻል ነው! እንዲህ ቀጥሉበት።" },
+            "ETH-002": { cd4: [300, 280, 310], msg: "ጥንካሬ ይጨምር፣ መድኃኒትዎን በሰዓቱ ይውሰዱ።" },
+            "ETH-003": { cd4: [150, 400, 600], msg: "የማይታመን ለውጥ ነው! በርቱ።" }
+        };
+        let chartInstance = null;
+        function showHealth() {
+            const id = document.getElementById('idInput').value.toUpperCase();
+            const user = dataStore[id];
+            if(user) {
+                document.getElementById('result').style.display = 'block';
+                document.getElementById('msg').innerText = user.msg;
+                const ctx = document.getElementById('myChart').getContext('2d');
+                if(chartInstance) chartInstance.destroy();
+                chartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['ከ12 ወር በፊት', 'ከ6 ወር በፊት', 'አሁን'],
+                        datasets: [{ label: 'የCD4 መጠን', data: user.cd4, borderColor: '#00c853', backgroundColor: 'rgba(0,200,83,0.1)', fill: true, tension: 0.3 }]
+                    }
+                });
+            } else { alert("ይቅርታ፣ ይሄ ኮድ አልተመዘገበም!"); }
+        }
+    </script>
+</body>
+</html>
